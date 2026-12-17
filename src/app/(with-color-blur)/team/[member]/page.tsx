@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 import { draftMode } from 'next/headers';
 import Image from 'next/image';
 import Link from 'next/link';
+import Script from 'next/script';
 import { notFound } from 'next/navigation';
 import { getMemberPageBySlug } from '~/api/member';
 import { AutoGrid } from '~/components/auto-grid/auto-grid';
@@ -120,7 +121,7 @@ export default async function Member(props: { params: Promise<{ member: string }
             </div>
             <div className="w-full px-2 pb-6 md:py-6">
               <div className="mx-auto max-w-[449px] stack-y-4">
-                {member?.__typename != null && <MemberInfo name={name} member={member} />}
+                {member?.__typename != null && <MemberInfo name={name} member={member} slug={params.member} />}
               </div>
             </div>
           </section>
@@ -133,13 +134,15 @@ export default async function Member(props: { params: Promise<{ member: string }
 function MemberInfo({
   member,
   name,
+  slug,
 }: {
   member: MemberInfoCaseManagerFragment | MemberInfoNeutralFragment;
   name: string;
+  slug: string;
 }) {
   switch (member.__typename) {
     case 'Neutral': {
-      return <NeutralInfo name={name} member={member} />;
+      return <NeutralInfo name={name} member={member} slug={slug} />;
     }
     case 'CaseManager': {
       return <CaseManagerInfo member={member} />;
@@ -173,7 +176,15 @@ const DEFAULT_SCHEDULING_COPY = (
   </>
 );
 
-function NeutralInfo({ member, name }: { member: MemberInfoNeutralFragment; name: string }) {
+function NeutralInfo({
+  member,
+  name,
+  slug,
+}: {
+  member: MemberInfoNeutralFragment;
+  name: string;
+  slug: string;
+}) {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const { id, nadnId, focusAreas, caseManager, availabilityStartDate, info } = member;
   const customCopy = CUSTOM_SCHEDULING_COPY[id]?.copy ?? DEFAULT_SCHEDULING_COPY;
@@ -204,15 +215,9 @@ function NeutralInfo({ member, name }: { member: MemberInfoNeutralFragment; name
               </p>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-[449px] self-center overflow-y-auto rounded-lg border border-solid border-brand-copper bg-white/70 backdrop-blur-[2px] backdrop-saturate-150 md:p-2">
-            <div className="mx-auto w-full rounded-lg bg-white p-1">
-              <iframe
-                width="310"
-                height="400"
-                className="mx-auto overflow-clip"
-                src={`https://nadn.org/smallcalendar/${nadnId}`}
-              />
-            </div>
+          <div className="mx-auto w-full max-w-[449px] self-center">
+            <div data-adr-booking data-neutral={slug} data-single />
+            <Script src="http://localhost:3000/embed.js" strategy="afterInteractive" />
           </div>
         </div>
       </div>

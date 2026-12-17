@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { draftMode } from 'next/headers';
+import Script from 'next/script';
 import { twMerge } from 'tailwind-merge';
 import { getSchedulePage } from '~/api/schedule';
 import { Container } from '~/components/container';
@@ -39,12 +40,9 @@ export default function Schedule() {
             </IconLink>
             .
           </p>
-          <div className="w-full overflow-y-auto rounded-lg bg-white p-0 sm:p-1 md:p-2">
-            <iframe
-              className={twMerge('max-w-full', styles.schedule)}
-              width="100%"
-              src="https://nadn.org/dateselector/adrsource"
-            />
+          <div className="w-full">
+            <div data-adr-booking />
+            <Script src="http://localhost:3000/embed.js" strategy="afterInteractive" />
           </div>
         </div>
       </main>
