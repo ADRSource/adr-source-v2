@@ -13,6 +13,7 @@ import { AutoGrid } from '~/components/auto-grid/auto-grid';
 import { IconArrowTopRight } from '~/components/icons/IconArrowTopRight';
 import { CircleButton } from '~/components/ui/button';
 import { heading, text } from '~/components/ui/text';
+import { BOOKING_EMBED_SRC } from '~/constants/booking.constants';
 import { PATHS } from '~/constants/paths.constants';
 import {
   BaseMemberInfoFragment,
@@ -186,7 +187,7 @@ function NeutralInfo({
   slug: string;
 }) {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const { id, nadnId, focusAreas, caseManager, availabilityStartDate, info } = member;
+  const { id, focusAreas, caseManager, availabilityStartDate, info } = member;
   const customCopy = CUSTOM_SCHEDULING_COPY[id]?.copy ?? DEFAULT_SCHEDULING_COPY;
 
   return (
@@ -217,7 +218,7 @@ function NeutralInfo({
           </div>
           <div className="mx-auto w-full max-w-[449px] self-center">
             <div key={slug} data-adr-booking data-neutral={slug} data-single />
-            <Script src="http://localhost:3000/embed.js" strategy="afterInteractive" />
+            <Script src={BOOKING_EMBED_SRC} strategy="afterInteractive" />
           </div>
         </div>
       </div>
