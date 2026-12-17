@@ -216,7 +216,7 @@ function NeutralInfo({
             </div>
           </div>
           <div className="mx-auto w-full max-w-[449px] self-center">
-            <div data-adr-booking data-neutral={slug} data-single />
+            <div key={slug} data-adr-booking data-neutral={slug} data-single />
             <Script src="http://localhost:3000/embed.js" strategy="afterInteractive" />
           </div>
         </div>
