@@ -1,5 +1,5 @@
 'use client';
-import { motion, type Variants } from 'framer-motion';
+import { motion, stagger, type Variants } from 'framer-motion';
 import * as React from 'react';
 import useMeasure from 'react-use-measure';
 import { twMerge } from 'tailwind-merge';
@@ -24,7 +24,7 @@ const containerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.05,
+      delayChildren: stagger(0.05),
     },
   },
 };
