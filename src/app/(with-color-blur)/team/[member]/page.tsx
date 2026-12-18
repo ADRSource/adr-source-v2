@@ -6,8 +6,8 @@ import { Metadata } from 'next';
 import { draftMode } from 'next/headers';
 import Image from 'next/image';
 import Link from 'next/link';
-import Script from 'next/script';
 import { notFound } from 'next/navigation';
+import Script from 'next/script';
 import { getMemberPageBySlug } from '~/api/member';
 import { AutoGrid } from '~/components/auto-grid/auto-grid';
 import { IconArrowTopRight } from '~/components/icons/IconArrowTopRight';
@@ -15,6 +15,7 @@ import { CircleButton } from '~/components/ui/button';
 import { heading, text } from '~/components/ui/text';
 import { BOOKING_EMBED_SRC } from '~/constants/booking.constants';
 import { PATHS } from '~/constants/paths.constants';
+import { newBookingCalendar } from '~/flags';
 import {
   BaseMemberInfoFragment,
   MemberInfoCaseManagerFragment,
@@ -53,6 +54,7 @@ export default async function Member(props: { params: Promise<{ member: string }
     return notFound();
   }
 
+  const useNewCalendar = await newBookingCalendar();
   const { memberPage } = data;
   const { member } = memberPage;
   const { info } = member ?? {};
@@ -122,7 +124,14 @@ export default async function Member(props: { params: Promise<{ member: string }
             </div>
             <div className="w-full px-2 pb-6 md:py-6">
               <div className="mx-auto max-w-[449px] stack-y-4">
-                {member?.__typename != null && <MemberInfo name={name} member={member} slug={params.member} />}
+                {member?.__typename != null && (
+                  <MemberInfo
+                    name={name}
+                    member={member}
+                    slug={params.member}
+                    useNewCalendar={useNewCalendar}
+                  />
+                )}
               </div>
             </div>
           </section>
@@ -136,14 +145,18 @@ function MemberInfo({
   member,
   name,
   slug,
+  useNewCalendar,
 }: {
   member: MemberInfoCaseManagerFragment | MemberInfoNeutralFragment;
   name: string;
   slug: string;
+  useNewCalendar: boolean;
 }) {
   switch (member.__typename) {
     case 'Neutral': {
-      return <NeutralInfo name={name} member={member} slug={slug} />;
+      return (
+        <NeutralInfo name={name} member={member} slug={slug} useNewCalendar={useNewCalendar} />
+      );
     }
     case 'CaseManager': {
       return <CaseManagerInfo member={member} />;
@@ -181,13 +194,15 @@ function NeutralInfo({
   member,
   name,
   slug,
+  useNewCalendar,
 }: {
   member: MemberInfoNeutralFragment;
   name: string;
   slug: string;
+  useNewCalendar: boolean;
 }) {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const { id, focusAreas, caseManager, availabilityStartDate, info } = member;
+  const { id, nadnId, focusAreas, caseManager, availabilityStartDate, info } = member;
   const customCopy = CUSTOM_SCHEDULING_COPY[id]?.copy ?? DEFAULT_SCHEDULING_COPY;
 
   return (
@@ -216,10 +231,24 @@ function NeutralInfo({
               </p>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-[449px] self-center">
-            <div key={slug} data-adr-booking data-neutral={slug} data-single />
-            <Script src={BOOKING_EMBED_SRC} strategy="afterInteractive" />
-          </div>
+          {useNewCalendar ? (
+            <div className="mx-auto w-full max-w-[449px] self-center">
+              <div key={slug} data-adr-booking data-neutral={slug} data-single />
+              <Script src={BOOKING_EMBED_SRC} strategy="afterInteractive" />
+            </div>
+          ) : (
+            // TODO: remove once new-booking-calendar is fully rolled out.
+            <div className="mx-auto w-full max-w-[449px] self-center overflow-y-auto rounded-lg border border-solid border-brand-copper bg-white/70 backdrop-blur-[2px] backdrop-saturate-150 md:p-2">
+              <div className="mx-auto w-full rounded-lg bg-white p-1">
+                <iframe
+                  width="310"
+                  height="400"
+                  className="mx-auto overflow-clip"
+                  src={`https://nadn.org/smallcalendar/${nadnId}`}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
