@@ -35,7 +35,7 @@ export default async function Schedule() {
         <div className="items-center pb-7 pt-6 stack-y-4">
           <PageHeader className="text-center">All Schedules</PageHeader>
           <p className={text({ type: 'body', className: 'text-center text-xl' })}>
-            For individual neutral schedules, vist the{' '}
+            For individual neutral schedules, visit the{' '}
             <IconLink
               href={PATHS.team}
               className="text-brand-toffee underline stack-x-[4px]/inline"
